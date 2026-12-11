@@ -1,7 +1,6 @@
 package dev.roundwear.widgets
 
 import android.graphics.RuntimeShader
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
@@ -11,7 +10,6 @@ import androidx.compose.ui.composed
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.*
@@ -69,9 +67,13 @@ fun Modifier.xwBloomStroke(material: XwGlass, radius: Dp): Modifier = composed {
 fun XwTextButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier,
                  size: XwTextButtonSize = XwTextButtonSize.Normal,
                  material: XwGlass = XwGlass.Highlight, enabled: Boolean = true) {
-    Box(modifier.size(size.width, size.height).alpha(if (enabled) 1f else .45f)
-        .clip(RoundedCornerShape(50)).xwBloomStroke(material, size.height / 2)
-        .clickable(enabled = enabled, role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
+    Box(
+        modifier.size(size.width, size.height)
+            .xwButtonPress(enabled, onClick)
+            .alpha(if (enabled) 1f else .45f)
+            .clip(RoundedCornerShape(50)).xwBloomStroke(material, size.height / 2),
+        contentAlignment = Alignment.Center
+    ) {
         XwLabel(text, if (size == XwTextButtonSize.Normal) 18.sp else 16.sp, maxLines = 1)
     }
 }
@@ -80,11 +82,14 @@ fun XwTextButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifie
 fun XwIconButton(description: String, onClick: () -> Unit, modifier: Modifier = Modifier,
                  size: XwIconButtonSize = XwIconButtonSize.Capsule, material: XwGlass = XwGlass.Regular,
                  enabled: Boolean = true, icon: @Composable BoxScope.() -> Unit) {
-    Box(modifier.size(size.width, size.height).alpha(if (enabled) 1f else .45f)
-        .clip(RoundedCornerShape(50)).xwBloomStroke(material, size.height / 2)
-        .semantics { contentDescription = description }
-        .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
-        contentAlignment = Alignment.Center, content = icon)
+    Box(
+        modifier.size(size.width, size.height)
+            .semantics { contentDescription = description }
+            .xwButtonPress(enabled, onClick)
+            .alpha(if (enabled) 1f else .45f)
+            .clip(RoundedCornerShape(50)).xwBloomStroke(material, size.height / 2),
+        contentAlignment = Alignment.Center, content = icon
+    )
 }
 
 /** Left or mirrored right bottom corner key from the watch numeric pad. */
@@ -92,36 +97,42 @@ fun XwIconButton(description: String, onClick: () -> Unit, modifier: Modifier = 
 fun XwBevelKey(description: String, right: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier,
                material: XwGlass = XwGlass.Regular, content: @Composable BoxScope.() -> Unit) {
     val source = shaderText(R.raw.roundwear_bevel)
-    Box(modifier.size(62.dp, 46.dp).drawWithCache {
-        val unit = size.minDimension / 92f
-        val corner = 20 * unit
-        val outer = 233 * unit
-        val dx = size.width - 2 * corner
-        val dy = size.height - 2 * corner
-        val chord = hypot(dx, dy).coerceAtLeast(.001f)
-        val distance = outer - corner
-        val normal = sqrt((distance * distance - chord * chord / 4).coerceAtLeast(0f)) / chord
-        val cx = size.width / 2 + dy * normal
-        val cy = size.height / 2 - dx * normal
-        val ratio = outer / distance.coerceAtLeast(.001f)
-        val shader = RuntimeShader(source).apply {
-            contentColor(material)
-            setFloatUniform("uResolution", size.width, size.height)
-            setFloatUniform("originRadiusArr", corner, 40 * unit, outer, corner)
-            setFloatUniform("uGeoOffset", outer - cx, outer - cy)
-            setFloatUniform("uPointCoord", cx + (corner - cx) * ratio, cy + (corner - cy) * ratio,
-                cx + (size.width - corner - cx) * ratio, cy + (size.height - corner - cy) * ratio)
-            setFloatUniform("uStrokeWidth", 4 * unit)
-            setFloatUniform("uInnerBlurRadius", 8 * unit)
-            setFloatUniform("uStrokeColor", 1f, 1f, 1f, .03f)
-            setFloatUniform("uLightDir1", 0f, -.957826f, -.287348f)
-            setFloatUniform("uLightDir2", 0f, -1f, 0f)
-            setFloatUniform("uLightColor1", 1f, 1f, 1f, .12f)
-            setFloatUniform("uLightColor2", 1f, 1f, 1f, .06f)
-            setIntUniform("uHorizontalMirror", if (right) 1 else 0)
-        }
-        val brush = ShaderBrush(shader)
-        onDrawBehind { drawRect(brush) }
-    }.semantics { contentDescription = description }.clickable(role = Role.Button, onClick = onClick),
-        contentAlignment = Alignment.Center, content = content)
+    Box(
+        modifier.size(62.dp, 46.dp)
+            .semantics { contentDescription = description }
+            .xwButtonPress(onClick = onClick)
+            .drawWithCache {
+                val unit = size.minDimension / 92f
+                val corner = 20 * unit
+                val outer = 233 * unit
+                val dx = size.width - 2 * corner
+                val dy = size.height - 2 * corner
+                val chord = hypot(dx, dy).coerceAtLeast(.001f)
+                val distance = outer - corner
+                val normal = sqrt((distance * distance - chord * chord / 4).coerceAtLeast(0f)) / chord
+                val cx = size.width / 2 + dy * normal
+                val cy = size.height / 2 - dx * normal
+                val ratio = outer / distance.coerceAtLeast(.001f)
+                val shader = RuntimeShader(source).apply {
+                    contentColor(material)
+                    setFloatUniform("uResolution", size.width, size.height)
+                    setFloatUniform("originRadiusArr", corner, 40 * unit, outer, corner)
+                    setFloatUniform("uGeoOffset", outer - cx, outer - cy)
+                    setFloatUniform("uPointCoord", cx + (corner - cx) * ratio, cy + (corner - cy) * ratio,
+                        cx + (size.width - corner - cx) * ratio, cy + (size.height - corner - cy) * ratio)
+                    setFloatUniform("uStrokeWidth", 4 * unit)
+                    setFloatUniform("uInnerBlurRadius", 8 * unit)
+                    setFloatUniform("uStrokeColor", 1f, 1f, 1f, .03f)
+                    setFloatUniform("uLightDir1", 0f, -.957826f, -.287348f)
+                    setFloatUniform("uLightDir2", 0f, -1f, 0f)
+                    setFloatUniform("uLightColor1", 1f, 1f, 1f, .12f)
+                    setFloatUniform("uLightColor2", 1f, 1f, 1f, .06f)
+                    setIntUniform("uHorizontalMirror", if (right) 1 else 0)
+                }
+                val brush = ShaderBrush(shader)
+                onDrawBehind { drawRect(brush) }
+            },
+        contentAlignment = Alignment.Center,
+        content = content
+    )
 }

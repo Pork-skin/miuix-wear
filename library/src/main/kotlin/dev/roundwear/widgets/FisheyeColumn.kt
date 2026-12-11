@@ -27,6 +27,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -45,6 +46,9 @@ import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumnItemScrollProgress
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumnState
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
+import androidx.wear.compose.foundation.requestFocusOnHierarchyActive
+import androidx.wear.compose.foundation.rotary.RotaryScrollableDefaults
+import androidx.wear.compose.foundation.rotary.rotaryScrollable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -150,10 +154,17 @@ fun FisheyeColumn(
             }
         }
     }
-    Box(modifier.clipToBounds().then(gestures)) {
+    val rotaryBehavior = RotaryScrollableDefaults.behavior(state)
+    val rotary = if (hasEdge) {
+        val focusRequester = remember { FocusRequester() }
+        // The button is a sibling of the list and can hold focus.
+        Modifier.requestFocusOnHierarchyActive().rotaryScrollable(rotaryBehavior, focusRequester)
+    } else Modifier
+    Box(modifier.clipToBounds().then(gestures).then(rotary)) {
         TransformingLazyColumn(
             modifier = Modifier.fillMaxSize().graphicsLayer { translationY = -pull.distance },
             state = state,
+            rotaryScrollableBehavior = if (hasEdge) null else rotaryBehavior,
             overscrollEffect = null,
             contentPadding = PaddingValues(
                 start = horizontalPadding, end = horizontalPadding,

@@ -6,6 +6,7 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.*
@@ -101,7 +102,7 @@ fun XwListItem(title: String, modifier: Modifier = Modifier, subtitle: String? =
 
 @Composable
 fun XwTitleBar(title: String, modifier: Modifier = Modifier, onBack: (() -> Unit)? = null) {
-    val click = if (onBack == null) Modifier else Modifier.clickable(role = Role.Button, onClick = onBack)
+    val click = if (onBack == null) Modifier else Modifier.xwButtonPress(onClick = onBack)
     Row(modifier.fillMaxWidth().then(click), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
         if (onBack != null) {
             Image(androidx.compose.ui.res.painterResource(R.drawable.miuix_wear_common_svg_icon_back),
@@ -213,11 +214,10 @@ fun XwHorizontalCard(
     trailing: (@Composable () -> Unit)? = null,
     material: XwGlass? = null
 ) {
-    val radius = 24.dp
     BoxWithConstraints(
         modifier.fillMaxWidth()
-            .clip(RoundedCornerShape(radius))
-            .xwBloomStroke(material ?: XwGlass.Card, radius)
+            .clip(CircleShape)
+            .xwBloomStroke(material ?: XwGlass.Card, Dp.Infinity)
     ) {
         val inset = minOf(12.dp, maxWidth * .075f)
         val gap = minOf(8.dp, maxWidth * .04f)

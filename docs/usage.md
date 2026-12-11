@@ -56,7 +56,7 @@ fun WatchOptions(labels: List<String>, onSelect: (Int) -> Unit, onDone: () -> Un
 
 ### 表冠输入
 
-`FisheyeColumn` 自带表冠滚动。`XwScrollFrame` 接收 `ScrollState` 或 `LazyListState` 时，也会把表冠事件交给同一个滚动状态。把该状态传给内部列表或 `verticalScroll`，圆弧指示器就会跟随内容。多页界面可用 `hierarchicalFocusGroup` 标记当前页以协调焦点。[Android Developers 的表冠输入说明](https://developer.android.com/training/wearables/compose/rotary-input)
+`FisheyeColumn` 自带表冠滚动，列表底键获得焦点时也可以继续转动表冠滚动列表。`XwScrollFrame` 接收 `ScrollState` 或 `LazyListState` 时，也会把表冠事件交给同一个滚动状态。把该状态传给内部列表或 `verticalScroll`，圆弧指示器就会跟随内容。多页界面可用 `hierarchicalFocusGroup` 标记当前页以协调焦点。[Android Developers 的表冠输入说明](https://developer.android.com/training/wearables/compose/rotary-input)
 
 ## 描边、斜边键和光晕
 
@@ -91,9 +91,11 @@ fun MaterialSample(onSave: () -> Unit) {
 | 圆形或底部椭圆光晕 | `Modifier.xwGlow(XwGlowShape.Circle)`、`Modifier.xwGlow(XwGlowShape.BottomEllipse)` |
 | 触点波纹、局部镂空高亮 | `Modifier.xwRipple()`、`XwHighlightOverlay`。高亮目标矩形采用覆盖层本地像素坐标 |
 
+按钮在按下时缩到原尺寸的 90%，松开或取消操作后恢复。Compose 按钮的触控区域按原始尺寸计算。
+
 ## 卡片
 
-`XwHorizontalCard` 默认使用 `XwGlass.Card`。用 `material` 切换材质。圆屏宽度受限时，图标和尾部槽位会按宽度收敛，为标题和描述留出空间。
+`XwHorizontalCard` 默认使用 `XwGlass.Card`。横向卡片的两端按卡面短边的一半计算半径，卡面高度变化时圆角会随之调整。用 `material` 切换材质。圆屏宽度受限时，图标和尾部槽位会按宽度收敛，为标题和描述留出空间。
 
 ```kotlin
 import androidx.compose.runtime.Composable

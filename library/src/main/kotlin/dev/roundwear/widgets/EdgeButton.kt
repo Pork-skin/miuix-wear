@@ -2,7 +2,6 @@ package dev.roundwear.widgets
 
 import android.graphics.RuntimeShader
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.padding
@@ -22,7 +21,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -110,12 +108,12 @@ fun EdgeButton(
                 scaleY = reveal
                 alpha = if (enabled) 1f else .45f
             }
+            .xwButtonPress(enabled, onClick)
             .drawBehind {
                 shader.setFloatUniform("uViewSize", size.width, size.height)
                 shader.setFloatUniform("uDrawableSize", size.width, size.height)
                 drawRect(brush)
             }
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(bottom = 3.dp),
         contentAlignment = Alignment.Center,
         content = content

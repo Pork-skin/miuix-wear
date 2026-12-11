@@ -189,12 +189,22 @@ private class SignalBadge(context: Context, private val wifi: Boolean) : View(co
 }
 
 class CardView(context: Context, vertical: Boolean) : LinearLayout(context) {
+    private val surface = capsule(context, Surface, 20, Track)
+
     init {
         orientation = if (vertical) VERTICAL else HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
-        background = capsule(context, Surface, 20, Track)
+        background = surface
         clipToOutline = true
         setPaddingRelative(dp(12), dp(10), dp(12), dp(10))
+    }
+
+    override fun onSizeChanged(width: Int, height: Int, oldWidth: Int, oldHeight: Int) {
+        super.onSizeChanged(width, height, oldWidth, oldHeight)
+        if (orientation == HORIZONTAL) {
+            surface.cornerRadius = minOf(width, height) / 2f
+            invalidateOutline()
+        }
     }
 }
 

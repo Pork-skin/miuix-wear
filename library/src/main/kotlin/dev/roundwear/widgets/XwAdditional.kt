@@ -78,8 +78,10 @@ fun XwStepProgressItem(title: String, value: Int, range: IntRange, decreaseLabel
         XwLabel(title, 16.sp)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             @Composable fun Step(label: String, glyph: String, enabled: Boolean, onClick: () -> Unit) {
-                Box(Modifier.size(32.dp).clip(RoundedCornerShape(50)).xwBloomStroke(XwGlass.Regular, 16.dp)
-                    .semantics { contentDescription = label }.clickable(enabled, role = Role.Button, onClick = onClick),
+                Box(Modifier.size(32.dp)
+                    .semantics { contentDescription = label }
+                    .xwButtonPress(enabled, onClick)
+                    .clip(RoundedCornerShape(50)).xwBloomStroke(XwGlass.Regular, 16.dp),
                     contentAlignment = Alignment.Center) { XwLabel(glyph, 18.sp, color = if (enabled) Color.White else XwSecondary) }
             }
             Step(decreaseLabel, "−", value > range.first) { onValueChange(value - 1) }

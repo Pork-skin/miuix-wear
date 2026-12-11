@@ -1,14 +1,16 @@
 package dev.roundwear.widgets.nativeview
 
+import android.animation.ObjectAnimator
+import android.animation.PropertyValuesHolder
+import android.animation.StateListAnimator
 import android.animation.ValueAnimator
 import android.content.Context
-import android.content.res.ColorStateList
-import android.graphics.drawable.RippleDrawable
 import androidx.core.graphics.ColorUtils
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
+import android.view.View
 import android.widget.Button
 import android.widget.CompoundButton
 import android.widget.ImageButton
@@ -162,9 +164,8 @@ class WearTextButton(context: Context) : Button(context) {
     init {
         isAllCaps = false
         setTextColor(Ink)
-        background = RippleDrawable(
-            ColorStateList.valueOf(0x37CDFFF0), WearSurfaceDrawable(context, SurfaceStyle.Bloom), null
-        )
+        background = WearSurfaceDrawable(context, SurfaceStyle.Bloom)
+        usePressScale()
         setSingleLine()
         ellipsize = android.text.TextUtils.TruncateAt.MARQUEE
         marqueeRepeatLimit = 1
@@ -174,11 +175,23 @@ class WearTextButton(context: Context) : Button(context) {
 
 class WearImageButton(context: Context) : ImageButton(context) {
     init {
-        background = RippleDrawable(
-            ColorStateList.valueOf(0x37CDFFF0), WearSurfaceDrawable(context, SurfaceStyle.Bevel), null
-        )
+        background = WearSurfaceDrawable(context, SurfaceStyle.Bevel)
+        usePressScale()
         minimumHeight = dp(44)
         minimumWidth = dp(44)
         imageTintList = android.content.res.ColorStateList.valueOf(Accent)
+    }
+}
+
+private fun View.usePressScale() {
+    fun scaleTo(scale: Float, durationMillis: Long) = ObjectAnimator.ofPropertyValuesHolder(
+        this,
+        PropertyValuesHolder.ofFloat(View.SCALE_X, scale),
+        PropertyValuesHolder.ofFloat(View.SCALE_Y, scale)
+    ).apply { duration = durationMillis }
+
+    stateListAnimator = StateListAnimator().apply {
+        addState(intArrayOf(android.R.attr.state_enabled, android.R.attr.state_pressed), scaleTo(.9f, 90))
+        addState(intArrayOf(), scaleTo(1f, 150))
     }
 }
