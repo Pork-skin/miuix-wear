@@ -1,5 +1,15 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <uses-feature android:name="android.hardware.type.watch" />
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-feature android:name="android.hardware.type.watch" android:required="false" />
+
+    <!-- Non-Wear OS watches do not ship these optional libraries / startup providers. -->
+    <uses-library android:name="wear-sdk" android:required="false" tools:node="remove" />
+    <uses-library android:name="androidx.window.extensions" android:required="false" tools:node="remove" />
+    <uses-library android:name="androidx.window.sidecar" android:required="false" tools:node="remove" />
+    <provider
+        android:name="androidx.startup.InitializationProvider"
+        android:authorities="dev.roundwear.demo.androidx-startup"
+        tools:node="remove" />
     <application
         android:label="miuix-wear Demo"
         android:theme="@android:style/Theme.Material.NoActionBar">
