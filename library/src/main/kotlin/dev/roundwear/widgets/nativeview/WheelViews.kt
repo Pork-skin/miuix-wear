@@ -195,7 +195,14 @@ class WearWheel(context: Context) : View(context) {
 
     public override fun onRestoreInstanceState(state: android.os.Parcelable?) {
         if (state is android.os.Bundle) {
-            super.onRestoreInstanceState(state.getParcelable("super", android.os.Parcelable::class.java))
+            @Suppress("DEPRECATION")
+            val superState: android.os.Parcelable? =
+                if (android.os.Build.VERSION.SDK_INT >= 33) {
+                    state.getParcelable("super", android.os.Parcelable::class.java)
+                } else {
+                    state.getParcelable<android.os.Parcelable>("super")
+                }
+            super.onRestoreInstanceState(superState)
             value = state.getInt("value")
         } else super.onRestoreInstanceState(state)
     }

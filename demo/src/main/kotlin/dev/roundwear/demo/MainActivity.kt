@@ -1,9 +1,7 @@
 package dev.roundwear.demo
 
 import android.os.Bundle
-import android.view.WindowInsets
 import androidx.activity.ComponentActivity
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -47,10 +45,8 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         val initialPage = DemoPage.entries.firstOrNull { it.name.equals(intent.getStringExtra("screen"), true) }
         setContent { Gallery(initialPage) }
-        window.decorView.windowInsetsController?.hide(WindowInsets.Type.systemBars())
     }
 }
 

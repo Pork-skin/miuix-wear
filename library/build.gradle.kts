@@ -7,7 +7,7 @@ plugins {
 android {
     namespace = "dev.roundwear.widgets"
     compileSdk = 36
-    defaultConfig { minSdk = 33 }
+    defaultConfig { minSdk = 30 }
     buildFeatures { compose = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

@@ -12,10 +12,24 @@ android {
 
     defaultConfig {
         applicationId = "dev.roundwear.demo"
-        minSdk = 33
-        targetSdk = 36
+        minSdk = 30
+        targetSdk = 33
         versionCode = 1
         versionName = project.version.toString()
+    }
+
+    signingConfigs {
+        getByName("debug") {
+            enableV1Signing = true
+            enableV2Signing = true
+        }
+    }
+
+    buildTypes {
+        getByName("debug") {
+            isMinifyEnabled = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+        }
     }
 
     buildFeatures { compose = true }
